@@ -1,5 +1,7 @@
 # Product API — ASP.NET Core
 
+<img src="https://raw.githubusercontent.com/W0lfhardt/w0lfhardt/main/assets/portfolio-learning.jpg" width="600" alt="Developer workspace" />
+
 A small layered educational CRUD API: Controller / DTO → BLL → DAL → SQL Server or optional ephemeral demo storage.
 
 ## Quick start (no database)
