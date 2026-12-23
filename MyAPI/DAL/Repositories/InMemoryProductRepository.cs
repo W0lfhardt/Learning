@@ -10,6 +10,7 @@ public sealed class InMemoryProductRepository : IProductRepository
     private readonly Dictionary<int, Product> products = new();
     private int nextId = 1;
 
+    // Copy at the storage boundary: callers may mutate Product without mutating stored state.
     private static Product Copy(Product product) =>
         new() { Id = product.Id, Name = product.Name, Price = product.Price };
 

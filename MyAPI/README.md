@@ -29,3 +29,21 @@ The smoke test checks HTTP CRUD, filtering, validation and missing-resource resp
 ## Authorship
 
 Original coursework by Anthony Mets. December 2026 maintenance with Leona / ChatGPT: duplicate controller repair, dependency updates, demo repository, SQL schema, smoke tests and documentation.
+
+## Engineering checks
+
+`dotnet build MyAPI.sln -warnaserror:NU1901,NU1902,NU1903,NU1904` builds
+all projects and rejects NuGet vulnerability warnings. `dotnet format
+whitespace MyAPI.sln --verify-no-changes` checks formatting.
+
+`dotnet test MyAPI.sln --collect:"XPlat Code Coverage"` verifies the product
+service, repository contract, immutable storage snapshots, filters, pagination,
+updates, deletion and missing-product behaviour. Coverlet produces Cobertura
+coverage reports; CI archives the artifact. The HTTP smoke test independently
+exercises the running API in its isolated in-memory demo mode.
+
+SQL Server is a separate persistence adapter. The automated tests do not
+establish SQL Server integration compatibility; a configured disposable SQL
+Server instance is needed for that. This is a learning project, not a publicly
+deployed authenticated product service. Quality tooling and added tests were
+AI-assisted.

@@ -16,6 +16,7 @@
         <Compile Remove="Domain\**\*.cs" />
         <Compile Remove="DAL\**\*.cs" />
         <Compile Remove="BLL\**\*.cs" />
+        <Compile Remove="tests\**\*.cs" />
     </ItemGroup>
 
     <ItemGroup>
