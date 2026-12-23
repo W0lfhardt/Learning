@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using MyAPI.BLL.Interfaces;
-using MyAPI.Domain.Entities;
+using MyAPI.DTO.Product;
+using MyAPI.Mappers;
 
 namespace MyAPI.Controllers;
 
@@ -16,38 +17,42 @@ public class ProductsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<Product>>> GetAll()
+    public async Task<ActionResult<List<ProductResponse>>> GetAll(
+        int page = 1,
+        int pageSize = 10,
+        decimal? minPrice = null,
+        decimal? maxPrice = null,
+        string? name = null)
     {
-        return Ok(await _productService.GetAllProductsAsync());
+        pageSize = Math.Clamp(pageSize, 1, 50);
+        page = Math.Clamp(page, 1, int.MaxValue / pageSize);
+        if (minPrice.HasValue && maxPrice.HasValue && minPrice > maxPrice)
+            return BadRequest(new ProblemDetails { Title = "Minimum price cannot exceed maximum price.", Status = 400 });
+
+        var products = await _productService.GetAllProductsAsync(page, pageSize, minPrice, maxPrice, name);
+        return Ok(products.Select(ProductMapper.ToResponse).ToList());
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<Product>> GetById(int id)
+    public async Task<ActionResult<ProductResponse>> GetById(int id)
     {
         var product = await _productService.GetProductByIdAsync(id);
-
-        if (product == null)
-            return NotFound("Produit non trouvé");
-
-        return Ok(product);
+        return Ok(ProductMapper.ToResponse(product));
     }
 
     [HttpPost]
-    public async Task<ActionResult> Create(Product product)
+    public async Task<ActionResult<ProductResponse>> Create(ProductCreateRequest request)
     {
-        await _productService.CreateProductAsync(product);
-        return CreatedAtAction(nameof(GetById), new { id = product.Id }, product);
+        var product = ProductMapper.ToEntity(request);
+        int newId = await _productService.CreateProductAsync(product);
+        product.Id = newId;
+        return CreatedAtAction(nameof(GetById), new { id = newId }, ProductMapper.ToResponse(product));
     }
 
     [HttpPut("{id}")]
-    public async Task<ActionResult> Update(int id, Product product)
+    public async Task<ActionResult> Update(int id, ProductUpdateRequest request)
     {
-        var existing = await _productService.GetProductByIdAsync(id);
-
-        if (existing == null)
-            return NotFound("Produit non trouvé");
-
-        product.Id = id;
+        var product = ProductMapper.ToEntity(request, id);
         await _productService.UpdateProductAsync(product);
         return NoContent();
     }
@@ -55,12 +60,7 @@ public class ProductsController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<ActionResult> Delete(int id)
     {
-        var existing = await _productService.GetProductByIdAsync(id);
-
-        if (existing == null)
-            return NotFound("Produit non trouvé");
-
-        await _productService.DeleteProductAsync(existing);
+        await _productService.DeleteProductAsync(id);
         return NoContent();
     }
 }

@@ -1,0 +1,24 @@
+name: Product API
+on:
+  push:
+    paths: ['MyAPI/**', '.github/workflows/myapi.yml']
+  pull_request:
+    paths: ['MyAPI/**', '.github/workflows/myapi.yml']
+permissions:
+  contents: read
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: MyAPI
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build MyAPI.sln -warnaserror:NU1901,NU1902,NU1903,NU1904
+      - run: python3 smoke_test.py
+      - run: dotnet list MyAPI.sln package --vulnerable --include-transitive

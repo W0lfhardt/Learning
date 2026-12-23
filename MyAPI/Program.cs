@@ -13,7 +13,10 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddScoped<IProductRepository, ProductRepository>();
+if (builder.Configuration.GetValue<bool>("DemoMode"))
+    builder.Services.AddSingleton<IProductRepository, InMemoryProductRepository>();
+else
+    builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IProductService, ProductService>();
 
 var app = builder.Build();
@@ -23,10 +26,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-else
-{
-    app.UseExceptionHandler();
-}
+app.UseExceptionHandler();
 
 app.UseStatusCodePages();
 
