@@ -4,6 +4,7 @@ using MyAPI.Domain.Entities;
 
 namespace MyAPI.BLL.Services;
 
+/// <summary>Coordinates product operations independently of the persistence implementation.</summary>
 public class ProductService : IProductService
 {
     private readonly IProductRepository _productRepository;

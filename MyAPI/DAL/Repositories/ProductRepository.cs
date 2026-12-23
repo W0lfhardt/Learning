@@ -5,13 +5,15 @@ using MyAPI.Domain.Entities;
 
 namespace MyAPI.DAL.Repositories;
 
+/// <summary>SQL Server adapter; user-provided filter values are always bound as parameters.</summary>
 public class ProductRepository : IProductRepository
 {
     private readonly string _connectionString;
 
     public ProductRepository(IConfiguration configuration)
     {
-        _connectionString = configuration.GetConnectionString("DefaultConnection")!;
+        _connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("The DefaultConnection connection string is required.");
     }
 
     public async Task<List<Product>> GetAllAsync(int page, int pageSize, decimal? minPrice, decimal? maxPrice, string? name)

@@ -20,5 +20,12 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - run: dotnet build MyAPI.sln -warnaserror:NU1901,NU1902,NU1903,NU1904
+      - run: dotnet format whitespace MyAPI.sln --verify-no-changes --no-restore
+      - run: dotnet test MyAPI.sln --no-build --collect:"XPlat Code Coverage" --results-directory TestResults
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: product-api-coverage
+          path: MyAPI/TestResults/**/coverage.cobertura.xml
       - run: python3 smoke_test.py
       - run: dotnet list MyAPI.sln package --vulnerable --include-transitive
